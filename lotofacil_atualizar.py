@@ -25,7 +25,12 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 
 import lotofacil_db as db_module
-from lotofacil_coletar import fetch_concurso, MAX_WORKERS
+from lotogestao_coletor import fetch_concurso as fetch_fonte
+
+MAX_WORKERS = 10
+
+def fetch_concurso(numero: int | None) -> dict | None:
+    return fetch_fonte("lotofacil", numero)
 
 
 def log(msg: str):
@@ -38,7 +43,7 @@ def baixar_delta(numeros: list[int]) -> list[dict]:
     dentro de fetch_concurso) e devolve as linhas já no formato do banco. Os
     que ainda falharem depois disso passam por uma segunda rodada serial —
     útil pra cargas grandes (--init-all): na Mega-Sena, um rate-limit passageiro
-    da API da Caixa derrubou ~900 de 3040 requisições paralelas de uma vez, e
+    da fontes de resultados derrubou ~900 de 3040 requisições paralelas de uma vez, e
     essa segunda rodada mais devagar recuperou quase todas."""
     if not numeros:
         return []
@@ -59,6 +64,7 @@ def baixar_delta(numeros: list[int]) -> list[dict]:
             if concluidos % 50 == 0 or concluidos == len(numeros):
                 log(f"  {concluidos}/{len(numeros)} concursos baixados ({len(falhados)} falha(s) até agora)")
 
+    ainda_falhando = []
     if falhados:
         log(f"Re-tentando {len(falhados)} concurso(s) que falharam na primeira rodada...")
         ainda_falhando = []
@@ -71,6 +77,9 @@ def baixar_delta(numeros: list[int]) -> list[dict]:
         if ainda_falhando:
             log(f"[aviso] {len(ainda_falhando)} concurso(s) não baixaram mesmo após re-tentativa: {ainda_falhando[:20]}"
                 + (" ..." if len(ainda_falhando) > 20 else ""))
+
+    if ainda_falhando:
+        raise RuntimeError("Coleta incompleta: um ou mais concursos falharam. O lote não será gravado.")
 
     return registros
 
@@ -103,10 +112,10 @@ def atualizar(init_qtd: int | None, init_all: bool, only_local: bool, source: st
     origem_leitura = db_supabase or db_local
     ultimo_local = origem_leitura.ultimo_concurso()
 
-    log("Buscando último concurso disponível na API da Caixa...")
+    log("Buscando último concurso disponível na fontes de resultados...")
     ultimo_api_data = fetch_concurso(None)
     if not ultimo_api_data:
-        log("Falha ao consultar a API da Caixa.")
+        log("Falha ao consultar a fontes de resultados.")
         sys.exit(1)
     ultimo_api = ultimo_api_data["numero"]
 
