@@ -1,0 +1,46 @@
+name: Atualizar todas as loterias
+on:
+  schedule:
+    - cron: '15 3 * * *' # Todos os dias às 00h15 no horário de Brasília
+  workflow_dispatch:
+    inputs:
+      modalidade:
+        description: Modalidade para execução manual
+        required: true
+        type: choice
+        default: todas
+        options:
+          - todas
+          - lotofacil
+          - megasena
+          - lotomania
+          - duplasena
+permissions:
+  contents: write
+concurrency:
+  group: atualizar-loterias
+  cancel-in-progress: false
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Atualizar bancos e gerar dashboards
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          MODALIDADE: ${{ inputs.modalidade || 'todas' }}
+        run: python atualizar_todas.py --modalidade "$MODALIDADE"
+      - name: Publicar dashboards gerados
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add lotofacil.html megasena.html lotomania.html duplasena.html
+          git diff --staged --quiet || git commit -m "chore: atualiza dashboards $(date '+%d/%m/%Y %H:%M')"
+          git push
