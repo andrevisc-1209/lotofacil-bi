@@ -46,6 +46,12 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           MODALIDADE: ${{ inputs.modalidade || 'todas' }}
         run: python atualizar_todas.py --modalidade "$MODALIDADE"
+      - name: Auditar integridade do Supabase contra fontes externas
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python auditar_supabase.py
       - name: Publicar dashboards gerados
         if: always()
         run: |
