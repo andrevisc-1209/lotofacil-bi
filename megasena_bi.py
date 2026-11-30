@@ -1276,6 +1276,26 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 </div>
 
+
+<!-- Auditoria estatística Mega-Sena: métricas observadas versus modelo aleatório -->
+<section class="grid" style="grid-template-columns:1fr; margin-top:22px;">
+  <div class="card">
+    <h2>🧪 Auditoria estatística do histórico</h2>
+    <p style="color:var(--muted);margin:6px 0 16px;">Comparação descritiva dos concursos com as probabilidades teóricas de um sorteio justo. Frequência passada não aumenta a chance futura de uma dezena.</p>
+    <div class="grid grid-3" style="margin-bottom:18px;">
+      <div class="card"><h3>Repetição entre concursos</h3><div id="audit-repeat"></div></div>
+      <div class="card"><h3>Paridade</h3><div id="audit-parity"></div></div>
+      <div class="card"><h3>Soma das dezenas</h3><div id="audit-sum"></div></div>
+    </div>
+    <div class="grid grid-2">
+      <div><h3 style="margin-bottom:8px;">Frequência das dezenas: observado × esperado</h3><div id="audit-frequency" style="max-height:420px;overflow:auto;"></div></div>
+      <div><h3 style="margin-bottom:8px;">Pares: ocorrências × expectativa</h3><p style="color:var(--muted);font-size:12px;margin-bottom:8px;">Cada par específico tem expectativa igual no modelo aleatório. O ranking é histórico, não preditivo.</p><div id="audit-pairs" style="max-height:420px;overflow:auto;"></div></div>
+    </div>
+    <div style="margin-top:18px;"><h3>Sequências consecutivas no mesmo concurso</h3><div id="audit-runs"></div></div>
+    <p style="font-size:11px;color:var(--muted);margin-top:14px;">Modelo de referência: 6 dezenas distintas escolhidas uniformemente entre 01 e 60. As expectativas são matemáticas, não previsões. Diferenças históricas podem ocorrer naturalmente por flutuação amostral.</p>
+  </div>
+</section>
+
 <!-- Sequências consecutivas -->
 <div class="grid" style="grid-template-columns: 1fr;">
   <div class="card">
@@ -4114,6 +4134,67 @@ if (DATA.meta.supabase) {
   wrap.appendChild(btnGear);
   verificarNovosSorteios();
 }
+
+/* Auditoria estatística específica da Mega-Sena. Usa o histórico completo
+   carregado pelo gerador, sem alterar filtros nem módulos das outras modalidades. */
+(function renderAuditoriaMega() {
+  const draws = Array.isArray(DATA.sorteios_raw) ? DATA.sorteios_raw : [];
+  const n = draws.length;
+  if (!n) return;
+  const el = id => document.getElementById(id);
+  const fmt = (v, d=1) => Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+  const choose = (a,b) => {
+    if (b<0 || b>a) return 0;
+    let r=1; for(let i=1;i<=b;i++) r=r*(a-i+1)/i; return r;
+  };
+  const totalComb=choose(60,6);
+  const expectedPerNumber=n*0.1;
+  const freq=Array(61).fill(0);
+  const pairs=new Map();
+  const repeatDist=Array(7).fill(0);
+  const parity=Array(7).fill(0);
+  const runDist={2:0,3:0,4:0,5:0,6:0};
+  let sumTotal=0, sumSq=0, drawsWithRun={2:0,3:0,4:0};
+  draws.forEach((raw,idx)=>{
+    const a=raw.map(Number).sort((x,y)=>x-y);
+    a.forEach(x=>freq[x]++);
+    const evens=a.filter(x=>x%2===0).length; parity[evens]++;
+    const sm=a.reduce((x,y)=>x+y,0); sumTotal+=sm; sumSq+=sm*sm;
+    let run=1, has={2:false,3:false,4:false};
+    for(let i=1;i<a.length;i++){
+      if(a[i]===a[i-1]+1) run++;
+      else { if(run>=2) {runDist[run]=(runDist[run]||0)+1; for(let k=2;k<=4;k++) if(run>=k)has[k]=true;} run=1; }
+    }
+    if(run>=2){runDist[run]=(runDist[run]||0)+1;for(let k=2;k<=4;k++)if(run>=k)has[k]=true;}
+    for(let k=2;k<=4;k++) if(has[k]) drawsWithRun[k]++;
+    for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){
+      const key=a[i]+'-'+a[j];pairs.set(key,(pairs.get(key)||0)+1);
+    }
+    if(idx>0){
+      const prev=new Set(draws[idx-1].map(Number));
+      repeatDist[a.filter(x=>prev.has(x)).length]++;
+    }
+  });
+  const expRep=Array(7).fill(0);
+  for(let k=0;k<=6;k++) expRep[k]=choose(6,k)*choose(54,6-k)/totalComb*n;
+  el('audit-repeat').innerHTML='<p><b>'+(n-1)+'</b> transições consecutivas</p><table><tbody>'+repeatDist.map((v,k)=>'<tr><td>'+k+' repetida(s)</td><td>'+v+'</td><td>'+fmt((n>1?v/(n-1)*100:0),2)+'%</td><td style="color:var(--muted)">esp. '+fmt(expRep[k],1)+'</td></tr>').join('')+'</tbody></table>';
+  const parityRows=[];
+  for(let k=0;k<=6;k++){
+    const expected=choose(30,k)*choose(30,6-k)/totalComb*n;
+    parityRows.push('<tr><td>'+k+' pares / '+(6-k)+' ímpares</td><td>'+parity[k]+'</td><td style="color:var(--muted)">esp. '+fmt(expected,1)+'</td></tr>');
+  }
+  el('audit-parity').innerHTML='<table><tbody>'+parityRows.join('')+'</tbody></table>';
+  const mean=sumTotal/n, variance=Math.max(0,sumSq/n-mean*mean), sd=Math.sqrt(variance);
+  el('audit-sum').innerHTML='<p>Média: <b>'+fmt(mean,2)+'</b></p><p>Mediana: <b>'+fmt([...draws].map(a=>a.reduce((x,y)=>x+Number(y),0)).sort((a,b)=>a-b)[Math.floor(n/2)],0)+'</b></p><p>Desvio-padrão: <b>'+fmt(sd,2)+'</b></p><p>Menor / maior: <b>'+Math.min(...draws.map(a=>a.reduce((x,y)=>x+Number(y),0)))+' / '+Math.max(...draws.map(a=>a.reduce((x,y)=>x+Number(y),0)))+'</b></p>';
+  const freqRows=Array.from({length:60},(_,i)=>({d:i+1,c:freq[i+1]})).sort((a,b)=>b.c-a.c);
+  const freqTable='<table><thead><tr><th>Dezena</th><th>Ocorr.</th><th>Esperado</th><th>Dif.</th></tr></thead><tbody>'+freqRows.map(x=>'<tr><td>'+String(x.d).padStart(2,'0')+'</td><td>'+x.c+'</td><td>'+fmt(expectedPerNumber,1)+'</td><td>'+((x.c-expectedPerNumber)>=0?'+':'')+fmt(x.c-expectedPerNumber,1)+'</td></tr>').join('')+'</tbody></table>';
+  el('audit-frequency').innerHTML=freqTable;
+  const expectedPair=n*15/1770;
+  const pairRows=[...pairs.entries()].map(([key,c])=>({key,c,lift:c/expectedPair})).sort((a,b)=>b.lift-a.lift);
+  el('audit-pairs').innerHTML='<table><thead><tr><th>Par</th><th>Ocorr.</th><th>Esperado</th><th>Razão</th></tr></thead><tbody>'+pairRows.slice(0,15).map(x=>'<tr><td>'+x.key+'</td><td>'+x.c+'</td><td>'+fmt(expectedPair,1)+'</td><td>'+fmt(x.lift,2)+'×</td></tr>').join('')+'</tbody></table><p style="font-size:11px;color:var(--muted);margin-top:8px;">Exibe os 15 pares mais recorrentes. A razão compara o observado com '+fmt(expectedPair,1)+' ocorrências esperadas por par.</p>';
+  el('audit-runs').innerHTML='<p>Concursos com pelo menos um par consecutivo: <b>'+drawsWithRun[2]+'</b> ('+fmt(drawsWithRun[2]/n*100,2)+'%)</p><p>Com trinca consecutiva: <b>'+drawsWithRun[3]+'</b> ('+fmt(drawsWithRun[3]/n*100,2)+'%)</p><p>Com sequência de quatro ou mais: <b>'+drawsWithRun[4]+'</b> ('+fmt(drawsWithRun[4]/n*100,2)+'%)</p><p style="color:var(--muted);font-size:12px;">Total de sequências encontradas: '+Object.keys(runDist).map(k=>k+' dezenas: '+(runDist[k]||0)).join(' · ')+'</p>';
+})();
+
 </script>
 </body>
 </html>
