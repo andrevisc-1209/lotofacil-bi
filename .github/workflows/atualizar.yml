@@ -1,8 +1,6 @@
 name: Atualizar sorteios
 
 on:
-  schedule:
-    - cron: '0 22 * * 1,3,5'  # Segunda, Quarta e Sexta às 22h UTC (após o sorteio)
   workflow_dispatch:
 
 permissions:
