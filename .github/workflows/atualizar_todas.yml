@@ -7,6 +7,7 @@ on:
       - 'atualizar_todas.py'
       - '*_atualizar.py'
       - 'lotofacil_coletar.py'
+      - 'auditar_supabase.py'
       - '.github/workflows/atualizar_todas.yml'
   schedule:
     - cron: '15 3 * * *' # Todos os dias às 00h15 no horário de Brasília
@@ -38,7 +39,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Validar sintaxe Python
-        run: python -m compileall -q lotogestao_coletor.py atualizar_todas.py lotofacil_atualizar.py megasena_atualizar.py lotomania_atualizar.py duplasena_atualizar.py lotofacil_coletar.py
+        run: python -m compileall -q lotogestao_coletor.py atualizar_todas.py lotofacil_atualizar.py megasena_atualizar.py lotomania_atualizar.py duplasena_atualizar.py lotofacil_coletar.py auditar_supabase.py
       - name: Atualizar bancos e gerar dashboards
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
