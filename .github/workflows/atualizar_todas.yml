@@ -29,6 +29,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Validar sintaxe Python
+        run: python -m compileall -q lotogestao_coletor.py atualizar_todas.py lotofacil_atualizar.py megasena_atualizar.py lotomania_atualizar.py duplasena_atualizar.py lotofacil_coletar.py
       - name: Atualizar bancos e gerar dashboards
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
