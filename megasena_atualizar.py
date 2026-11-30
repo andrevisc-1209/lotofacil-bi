@@ -116,10 +116,10 @@ def atualizar(init_all: bool, only_local: bool, source: str, db_path: str, pasta
     origem_leitura = db_supabase or db_local
     ultimo_local = origem_leitura.ultimo_concurso()
 
-    log("Buscando último concurso disponível na fontes de resultados...")
+    log("Buscando último concurso disponível no provedor de resultados...")
     ultimo_api_data = fetch_concurso(None)
     if not ultimo_api_data:
-        log("Falha ao consultar a fontes de resultados.")
+        log("Falha ao consultar o provedor de resultados.")
         sys.exit(1)
     ultimo_api = ultimo_api_data["numero"]
 
