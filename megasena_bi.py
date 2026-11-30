@@ -4185,7 +4185,8 @@ if (DATA.meta.supabase) {
   }
   el('audit-parity').innerHTML='<table><tbody>'+parityRows.join('')+'</tbody></table>';
   const mean=sumTotal/n, variance=Math.max(0,sumSq/n-mean*mean), sd=Math.sqrt(variance);
-  const sortedSums=draws.map(a=>a.reduce((x,y)=>x+Number(y),0)).sort((a,b)=>a-b); const median=n%2?sortedSums[Math.floor(n/2)]:(sortedSums[n/2-1]+sortedSums[n/2])/2;\n  el('audit-sum').innerHTML='<p>Média: <b>'+fmt(mean,2)+'</b></p><p>Mediana: <b>'+fmt(median,1)+'</b></p><p>Desvio-padrão: <b>'+fmt(sd,2)+'</b></p><p>Menor / maior: <b>'+Math.min(...draws.map(a=>a.reduce((x,y)=>x+Number(y),0)))+' / '+Math.max(...draws.map(a=>a.reduce((x,y)=>x+Number(y),0)))+'</b></p>';
+  const sortedSums=draws.map(a=>a.reduce((x,y)=>x+Number(y),0)).sort((a,b)=>a-b); const median=n%2?sortedSums[Math.floor(n/2)]:(sortedSums[n/2-1]+sortedSums[n/2])/2;
+  el('audit-sum').innerHTML='<p>Média: <b>'+fmt(mean,2)+'</b></p><p>Mediana: <b>'+fmt(median,1)+'</b></p><p>Desvio-padrão: <b>'+fmt(sd,2)+'</b></p><p>Menor / maior: <b>'+Math.min(...draws.map(a=>a.reduce((x,y)=>x+Number(y),0)))+' / '+Math.max(...draws.map(a=>a.reduce((x,y)=>x+Number(y),0)))+'</b></p>';
   const freqRows=Array.from({length:60},(_,i)=>({d:i+1,c:freq[i+1]})).sort((a,b)=>b.c-a.c);
   const freqTable='<table><thead><tr><th>Dezena</th><th>Ocorr.</th><th>Esperado</th><th>Dif.</th></tr></thead><tbody>'+freqRows.map(x=>'<tr><td>'+String(x.d).padStart(2,'0')+'</td><td>'+x.c+'</td><td>'+fmt(expectedPerNumber,1)+'</td><td>'+((x.c-expectedPerNumber)>=0?'+':'')+fmt(x.c-expectedPerNumber,1)+'</td></tr>').join('')+'</tbody></table>';
   el('audit-frequency').innerHTML=freqTable;
