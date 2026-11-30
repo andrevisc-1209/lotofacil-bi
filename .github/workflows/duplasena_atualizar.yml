@@ -1,8 +1,6 @@
 name: Atualizar Dupla Sena
 
 on:
-  schedule:
-    - cron: '0 23 * * 2,6'   # Terça e Sábado às 23h UTC
   workflow_dispatch:
 
 permissions:
