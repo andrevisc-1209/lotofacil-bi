@@ -166,8 +166,8 @@ de `supabase-py`, `sqlite3` da própria stdlib).
 
 ## Coleta resiliente e rotina diária
 
-Os quatro atualizadores usam `lotogestao_coletor.py`: LotoGestão é a fonte primária e a API Guidi é consultada automaticamente como fallback. As respostas são normalizadas para os parsers já existentes, e os concursos são validados (número, quantidade, intervalo e duplicidade das dezenas) antes de serem aceitos. Se algum concurso do lote falhar, o lote não é gravado parcialmente.
+Os quatro atualizadores usam `lotogestao_coletor.py`: LotoGestão é a fonte primária, LOTOQUANT é a segunda fonte e a API Guidi é a terceira opção de contingência. As respostas são normalizadas para os parsers já existentes, e os concursos são validados (número, quantidade, intervalo e duplicidade das dezenas) antes de serem aceitos. Se algum concurso do lote falhar, o lote não é gravado parcialmente.
 
-A curadoria de dados do LotoGestão é licenciada sob CC BY 4.0; os resultados têm como origem o Portal de Loterias da CAIXA. Consulte [API](https://lotogestao.com.br/api/) e [dados abertos](https://lotogestao.com.br/dados-abertos/).
+A curadoria de dados do LotoGestão é licenciada sob CC BY 4.0; os resultados têm como origem o Portal de Loterias da CAIXA. Consulte [API](https://lotogestao.com.br/api/), [dados abertos](https://lotogestao.com.br/dados-abertos/) e [LOTOQUANT](https://lotoquant.com.br/desenvolvedores).
 
 O workflow [Atualizar todas as loterias](.github/workflows/atualizar_todas.yml) executa diariamente às 00h15 (horário de Brasília), atualiza Supabase e SQLite do runner e regenera os quatro dashboards. Para executar manualmente, acesse **Actions → Atualizar todas as loterias → Run workflow** e escolha `todas` ou uma modalidade específica. Os workflows individuais permanecem disponíveis para execução manual.
