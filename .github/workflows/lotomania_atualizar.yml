@@ -1,8 +1,6 @@
 name: Atualizar Lotomania
 
 on:
-  schedule:
-    - cron: '0 23 * * 6'   # Sábado às 23h UTC (após o sorteio)
   workflow_dispatch:
 
 permissions:
