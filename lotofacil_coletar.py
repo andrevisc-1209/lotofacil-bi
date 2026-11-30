@@ -17,32 +17,15 @@ import json
 import time
 import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from urllib.request import urlopen, Request
-from urllib.error import URLError
+from lotogestao_coletor import fetch_concurso as fetch_fonte
 
-BASE_URL = "https://servicebus2.caixa.gov.br/portaldeloterias/api/lotofacil"
-MAX_WORKERS = 10        # requisições paralelas
+MAX_WORKERS = 10
 RETRY_ATTEMPTS = 3
-RETRY_DELAY = 2         # segundos entre tentativas
+RETRY_DELAY = 2
 
-
-def fetch_concurso(numero: int) -> dict | None:
-    """Busca um concurso específico. Retorna None se falhar após retries."""
-    url = f"{BASE_URL}/{numero}" if numero else BASE_URL
-    req = Request(url, headers={"User-Agent": "Mozilla/5.0"})
-
-    for attempt in range(RETRY_ATTEMPTS):
-        try:
-            with urlopen(req, timeout=10) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-                return data
-        except (URLError, Exception) as e:
-            if attempt < RETRY_ATTEMPTS - 1:
-                time.sleep(RETRY_DELAY)
-            else:
-                print(f"  [ERRO] concurso {numero}: {e}", file=sys.stderr)
-                return None
-
+def fetch_concurso(numero: int | None) -> dict | None:
+    """Consulta LotoGestão e Guidi como fallback."""
+    return fetch_fonte("lotofacil", numero)
 
 def parse_concurso(data: dict) -> dict:
     """Extrai os campos relevantes de um concurso."""

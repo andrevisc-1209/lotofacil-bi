@@ -29,8 +29,8 @@ from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 import lotomania_db as db_module
+from lotogestao_coletor import fetch_concurso as fetch_fonte
 
-BASE_URL = "https://servicebus2.caixa.gov.br/portaldeloterias/api/lotomania"
 MAX_WORKERS = 20
 RETRY_ATTEMPTS = 3
 RETRY_DELAY = 2
@@ -42,28 +42,13 @@ def log(msg: str):
 
 
 def fetch_concurso(numero: int | None) -> dict | None:
-    """Busca um concurso específico (ou o último, se numero for None). Retorna
-    None se falhar após retries — quem chama decide se re-tenta depois."""
-    url = f"{BASE_URL}/{numero}" if numero else BASE_URL
-    req = Request(url, headers={"User-Agent": "Mozilla/5.0"})
-
-    for attempt in range(RETRY_ATTEMPTS):
-        try:
-            with urlopen(req, timeout=10) as resp:
-                return json.loads(resp.read().decode("utf-8"))
-        except (URLError, Exception) as e:
-            if attempt < RETRY_ATTEMPTS - 1:
-                time.sleep(RETRY_DELAY)
-            else:
-                print(f"  [ERRO] concurso {numero}: {e}", file=sys.stderr)
-                return None
-
+    return fetch_fonte("lotomania", numero)
 
 def baixar_lote(numeros: list[int]) -> list[dict]:
     """Baixa os concursos da lista em paralelo (com retry por concurso, feito
     dentro de fetch_concurso) e devolve as linhas já no formato do banco. Os
     que ainda falharem depois disso passam por uma segunda rodada serial —
-    mesmo padrão já usado (e testado contra rate-limit real da API da Caixa)
+    mesmo padrão já usado (e testado contra rate-limit real do provedor de resultados)
     em megasena_atualizar.py e lotofacil_atualizar.py."""
     if not numeros:
         return []
@@ -84,6 +69,7 @@ def baixar_lote(numeros: list[int]) -> list[dict]:
             if concluidos % 100 == 0 or concluidos == len(numeros):
                 log(f"  {concluidos}/{len(numeros)} concursos baixados ({len(falhados)} falha(s) até agora)")
 
+    ainda_falhando = []
     if falhados:
         log(f"Re-tentando {len(falhados)} concurso(s) que falharam na primeira rodada...")
         ainda_falhando = []
@@ -96,6 +82,9 @@ def baixar_lote(numeros: list[int]) -> list[dict]:
         if ainda_falhando:
             log(f"[aviso] {len(ainda_falhando)} concurso(s) não baixaram mesmo após re-tentativa: {ainda_falhando[:20]}"
                 + (" ..." if len(ainda_falhando) > 20 else ""))
+
+    if ainda_falhando:
+        raise RuntimeError("Coleta incompleta: um ou mais concursos falharam. O lote não será gravado.")
 
     return registros
 
@@ -128,10 +117,10 @@ def atualizar(init_all: bool, only_local: bool, source: str, db_path: str, pasta
     origem_leitura = db_supabase or db_local
     ultimo_local = origem_leitura.ultimo_concurso()
 
-    log("Buscando último concurso disponível na API da Caixa...")
+    log("Buscando último concurso disponível no provedor de resultados...")
     ultimo_api_data = fetch_concurso(None)
     if not ultimo_api_data:
-        log("Falha ao consultar a API da Caixa.")
+        log("Falha ao consultar o provedor de resultados.")
         sys.exit(1)
     ultimo_api = ultimo_api_data["numero"]
 
