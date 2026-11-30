@@ -48,7 +48,7 @@ def baixar_lote(numeros: list[int]) -> list[dict]:
     """Baixa os concursos da lista em paralelo (com retry por concurso, feito
     dentro de fetch_concurso) e devolve as linhas já no formato do banco. Os
     que ainda falharem depois disso passam por uma segunda rodada serial —
-    mesmo padrão já usado (e testado contra rate-limit real da fontes de resultados)
+    mesmo padrão já usado (e testado contra rate-limit real do provedor de resultados)
     em megasena_atualizar.py e lotofacil_atualizar.py."""
     if not numeros:
         return []
@@ -117,10 +117,10 @@ def atualizar(init_all: bool, only_local: bool, source: str, db_path: str, pasta
     origem_leitura = db_supabase or db_local
     ultimo_local = origem_leitura.ultimo_concurso()
 
-    log("Buscando último concurso disponível na fontes de resultados...")
+    log("Buscando último concurso disponível no provedor de resultados...")
     ultimo_api_data = fetch_concurso(None)
     if not ultimo_api_data:
-        log("Falha ao consultar a fontes de resultados.")
+        log("Falha ao consultar o provedor de resultados.")
         sys.exit(1)
     ultimo_api = ultimo_api_data["numero"]
 
