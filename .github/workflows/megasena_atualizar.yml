@@ -19,10 +19,16 @@ jobs:
           python-version: '3.11'
 
       - name: Atualizar banco
+        id: atualizar
+        continue-on-error: true
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: python megasena_atualizar.py
+
+      - name: Avisar se a API da Caixa estiver indisponível
+        if: steps.atualizar.outcome == 'failure'
+        run: echo "::warning::A atualização na API da Caixa falhou. Tentarei gerar o dashboard com os dados já existentes no Supabase."
 
       - name: Gerar dashboard
         env:
