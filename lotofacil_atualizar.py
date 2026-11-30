@@ -43,7 +43,7 @@ def baixar_delta(numeros: list[int]) -> list[dict]:
     dentro de fetch_concurso) e devolve as linhas já no formato do banco. Os
     que ainda falharem depois disso passam por uma segunda rodada serial —
     útil pra cargas grandes (--init-all): na Mega-Sena, um rate-limit passageiro
-    da fontes de resultados derrubou ~900 de 3040 requisições paralelas de uma vez, e
+    do provedor de resultados derrubou ~900 de 3040 requisições paralelas de uma vez, e
     essa segunda rodada mais devagar recuperou quase todas."""
     if not numeros:
         return []
@@ -112,10 +112,10 @@ def atualizar(init_qtd: int | None, init_all: bool, only_local: bool, source: st
     origem_leitura = db_supabase or db_local
     ultimo_local = origem_leitura.ultimo_concurso()
 
-    log("Buscando último concurso disponível na fontes de resultados...")
+    log("Buscando último concurso disponível no provedor de resultados...")
     ultimo_api_data = fetch_concurso(None)
     if not ultimo_api_data:
-        log("Falha ao consultar a fontes de resultados.")
+        log("Falha ao consultar o provedor de resultados.")
         sys.exit(1)
     ultimo_api = ultimo_api_data["numero"]
 
