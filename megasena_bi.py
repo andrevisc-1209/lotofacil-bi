@@ -4175,6 +4175,7 @@ if (DATA.meta.supabase) {
       repeatDist[a.filter(x=>prev.has(x)).length]++;
     }
   });
+  // Há n-1 transições entre n concursos; a expectativa usa esse denominador.
   const expRep=Array(7).fill(0);
   for(let k=0;k<=6;k++) expRep[k]=choose(6,k)*choose(54,6-k)/totalComb*Math.max(0,n-1);
   el('audit-repeat').innerHTML='<p><b>'+(n-1)+'</b> transições consecutivas</p><table><tbody>'+repeatDist.map((v,k)=>'<tr><td>'+k+' repetida(s)</td><td>'+v+'</td><td>'+fmt((n>1?v/(n-1)*100:0),2)+'%</td><td style="color:var(--muted)">esp. '+fmt(expRep[k],1)+'</td></tr>').join('')+'</tbody></table>';
