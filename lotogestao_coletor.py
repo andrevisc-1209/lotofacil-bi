@@ -53,6 +53,35 @@ def validar(obj,jogo,numero):
   if len(v)!=len(set(v)) or any(x<mi or x>ma for x in v): raise ValueError("Dezenas inválidas")
  return obj
 
+def normalizar_lotoquant(payload, jogo):
+ obj=payload.get("dados") or payload
+ numero=obj.get("concurso") or obj.get("numero")
+ data=obj.get("data") or obj.get("data_sorteio") or obj.get("dataApuracao")
+ d1=obj.get("dezenas") or obj.get("listaDezenas") or []
+ d2=(obj.get("dezenas_segundo_sorteio") or obj.get("dezenas_2")
+     or obj.get("segundo_sorteio") or obj.get("listaDezenasSegundoSorteio") or [])
+ def valores(lista):
+  return [str(x.get("valor") or x.get("numero") or x.get("dezena")) if isinstance(x,dict) else str(x) for x in lista]
+ if isinstance(data,str) and len(data)>=10 and data[4:5]=="-":
+  data=datetime.strptime(data[:10],"%Y-%m-%d").strftime("%d/%m/%Y")
+ elif isinstance(data,str) and len(data)>=10 and data[2:3]=="/":
+  data=data[:10]
+ else:
+  raise ValueError("LotoQuant sem data reconhecível")
+ rateios=[]
+ for f in (obj.get("faixas") or obj.get("premiacoes") or obj.get("rateio") or []):
+  faixa=f.get("faixa") or f.get("tier") or f.get("posicao")
+  if faixa is None: continue
+  valor=f.get("valor_premio")
+  centavos=f.get("premio_centavos") or f.get("valor_centavos")
+  if centavos is not None: valor=round(float(centavos)/100,2)
+  rateios.append({"faixa":int(faixa),"descricaoFaixa":f.get("descricao") or f.get("nome") or f.get("label") or "",
+   "numeroDeGanhadores":f.get("ganhadores") or f.get("numero_ganhadores"),
+   "valorPremio":valor})
+ return {"numero":int(numero),"dataApuracao":data,"acumulado":bool(obj.get("acumulou",obj.get("acumulado"))),
+  "listaDezenas":valores(d1),"dezenasSorteadasOrdemSorteio":valores(d1),
+  "listaDezenasSegundoSorteio":valores(d2),"listaRateioPremio":rateios}
+
 def fetch_concurso(jogo, numero=None):
  if jogo not in CFG: raise ValueError("Modalidade desconhecida: "+jogo)
  slug,guidi,_,_,_=CFG[jogo]
@@ -63,6 +92,15 @@ def fetch_concurso(jogo, numero=None):
   except Exception as e:
    erros.append("LotoGestão: "+str(e))
    if tentativa<2: time.sleep(tentativa+1)
+ # Segunda fonte pública, sem chave, para evitar depender de uma única API.
+ slug_lotoquant={"lotofacil":"lotofacil","megasena":"megasena","lotomania":"lotomania","duplasena":"duplasena"}[jogo]
+ url="https://lotoquant.com.br/v1/resultados/"+slug_lotoquant
+ if numero is not None: url+="/"+str(int(numero))
+ try:
+  return validar(normalizar_lotoquant(get_json(url),jogo),jogo,numero)
+ except Exception as e:
+  erros.append("LOTOQUANT: "+str(e))
+ # Guidi é a terceira opção; pode aplicar restrição geográfica e rate limit.
  endpoint="/"+guidi+"/ultimo" if numero is None else "/"+guidi+"/"+str(int(numero))
  for tentativa in range(3):
   try: return validar(get_json("https://api.guidi.dev.br/loteria"+endpoint),jogo,numero)
