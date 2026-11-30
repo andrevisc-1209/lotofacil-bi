@@ -1,0 +1,34 @@
+name: Validar Mega-Sena BI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "megasena_bi.py"
+      - "megasena_db.py"
+      - "megasena_atualizar.py"
+      - "megasena_backtest.py"
+      - "tests/test_megasena_backtest.py"
+      - ".github/workflows/validar_megasena.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "megasena_bi.py"
+      - "megasena_db.py"
+      - "megasena_atualizar.py"
+      - "megasena_backtest.py"
+      - "tests/test_megasena_backtest.py"
+      - ".github/workflows/validar_megasena.yml"
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Verificar sintaxe Python
+        run: python -m py_compile megasena_bi.py megasena_db.py megasena_atualizar.py megasena_backtest.py
+      - name: Testes automatizados do backtest
+        run: python -m unittest discover -s tests -v
