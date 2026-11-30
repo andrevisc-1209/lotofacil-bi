@@ -1,5 +1,13 @@
 name: Atualizar todas as loterias
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'lotogestao_coletor.py'
+      - 'atualizar_todas.py'
+      - '*_atualizar.py'
+      - 'lotofacil_coletar.py'
+      - '.github/workflows/atualizar_todas.yml'
   schedule:
     - cron: '15 3 * * *' # Todos os dias às 00h15 no horário de Brasília
   workflow_dispatch:
