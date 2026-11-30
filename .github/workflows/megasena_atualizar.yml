@@ -1,6 +1,13 @@
 name: Atualizar Mega-Sena
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "megasena_bi.py"
+      - "megasena_db.py"
+      - "megasena_atualizar.py"
+      - ".github/workflows/megasena_atualizar.yml"
   schedule:
     - cron: '0 23 * * 3,6'   # Quarta e Sábado às 23h UTC (após o sorteio das 20h)
   workflow_dispatch:
