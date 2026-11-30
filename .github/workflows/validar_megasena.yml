@@ -30,5 +30,23 @@ jobs:
           python-version: "3.11"
       - name: Verificar sintaxe Python
         run: python -m py_compile megasena_bi.py megasena_db.py megasena_atualizar.py megasena_backtest.py
+      - name: Verificar sintaxe JavaScript do dashboard gerado
+        run: |
+          python - <<'PY'
+          import re
+          import subprocess
+          from pathlib import Path
+
+          html = Path("megasena.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script\\b[^>]*>(.*?)</script\\s*>", html, flags=re.I | re.S)
+          inline = [s for s in scripts if s.strip()]
+          if not inline:
+              raise SystemExit("Nenhum bloco JavaScript inline encontrado em megasena.html")
+          for i, source in enumerate(inline, 1):
+              path = Path(f"/tmp/megasena-inline-{i}.js")
+              path.write_text(source, encoding="utf-8")
+              subprocess.run(["node", "--check", str(path)], check=True)
+          print(f"{len(inline)} bloco(s) JavaScript validado(s).")
+          PY
       - name: Testes automatizados do backtest
         run: python -m unittest discover -s tests -v
