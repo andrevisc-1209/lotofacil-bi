@@ -38,7 +38,7 @@ jobs:
           from pathlib import Path
 
           html = Path("megasena.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script\b[^>]*>(.*?)</script\s*>", html, flags=re.I | re.S)
+          scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, flags=re.I | re.S)
           inline = [s for s in scripts if s.strip()]
           if not inline:
               raise SystemExit("Nenhum bloco JavaScript inline encontrado em megasena.html")
