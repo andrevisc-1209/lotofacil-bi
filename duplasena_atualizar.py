@@ -31,7 +31,6 @@ from urllib.request import Request, urlopen
 import duplasena_db as db_module
 from lotogestao_coletor import fetch_concurso as fetch_fonte
 
-BASE_URL = "https://servicebus2.caixa.gov.br/portaldeloterias/api/duplasena"
 MAX_WORKERS = 10
 RETRY_ATTEMPTS = 3
 RETRY_DELAY = 2
