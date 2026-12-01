@@ -1603,11 +1603,11 @@ const DATA = {data_json};
   const titulo = document.getElementById('ultimo-resultado-titulo');
   const dataEl = document.getElementById('ultimo-resultado-data');
   const resumo = document.getElementById('ultimo-resultado-resumo');
-  const modalidade = 'Lotofácil';
+  const modalidade = 'Dupla Sena';
   titulo.textContent = 'Concurso ' + concurso;
   dataEl.textContent = data ? 'Data: ' + data : '';
-  resumo.textContent = '15 dezenas sorteadas';
-  const rodadas = 'lotofacil_bi.py' === 'duplasena_bi.py'
+  resumo.textContent = 'duas rodadas por concurso';
+  const rodadas = 'duplasena_bi.py' === 'duplasena_bi.py'
     ? registros.filter(x => x.meta.concurso === ultimo.meta.concurso)
     : [ultimo];
   alvo.innerHTML = '';
