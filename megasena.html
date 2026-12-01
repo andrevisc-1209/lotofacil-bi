@@ -609,6 +609,79 @@
   .grid > div { min-width: 0; }
   .card canvas { max-width: 100%; }
 
+  /* UX mobile: navegação, filtros e cartões confortáveis ao toque */
+  @media (max-width: 640px) {
+    html, body { max-width: 100%; overflow-x: hidden; }
+    header {
+      position: relative;
+      padding: 12px;
+      gap: 8px;
+      align-items: center;
+    }
+    header h1 { font-size: 16px; }
+    .voltar-menu, .modo-simples-btn { min-height: 42px; padding: 9px 12px; }
+    .concurso-badge {
+      order: 3;
+      width: 100%;
+      max-width: 100%;
+      white-space: normal;
+      text-align: center;
+      line-height: 1.35;
+      margin: 2px 0 0;
+    }
+    #supabase-status {
+      width: 100%;
+      margin: 0 !important;
+      justify-content: flex-start;
+      gap: 8px;
+    }
+    #supabase-status button { min-height: 42px; }
+    .period-selector-wrap {
+      position: relative;
+      top: auto;
+      padding: 10px 12px 0;
+    }
+    .period-card { padding: 14px; border-radius: 14px; }
+    .period-card-header { align-items: flex-start; flex-wrap: wrap; }
+    .period-row { gap: 8px; }
+    .period-row .tipo-label { width: 72px; font-size: 10px; }
+    .period-row-scroll { min-width: 0; max-width: calc(100vw - 112px); }
+    .period-btn {
+      min-height: 40px;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+    .period-nivel2-opcoes { gap: 10px; }
+    .page-tabs {
+      padding: 0 10px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+    }
+    .page-tabs::-webkit-scrollbar { display: none; }
+    .page-tab {
+      min-height: 46px;
+      padding: 11px 14px;
+      scroll-snap-align: start;
+    }
+    .grid { gap: 12px; padding: 12px; }
+    .grid > .card, .grid > div { min-width: 0; }
+    .card { padding: 14px; border-radius: 12px; }
+    .card h2 { font-size: 12px; line-height: 1.4; margin-bottom: 12px; }
+    .kpis { gap: 10px; padding: 12px; }
+    .kpi { min-width: 0; }
+    canvas { max-width: 100%; max-height: 240px; }
+    .btn-primary, .btn-secondary { min-height: 44px; padding: 0 14px; }
+    input, select, textarea { max-width: 100%; }
+    table { min-width: 560px; }
+    .table-wrap, .table-container, .historico-table-wrap {
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -1003,7 +1076,7 @@
 </div>
 </div><!-- /page-simulador -->
 
-<footer>Dados: API oficial Caixa Econômica Federal • Gerado em 01/12/2026 12:01</footer>
+<footer>Dados: API oficial Caixa Econômica Federal • Gerado em 01/12/2026 12:08</footer>
 
 <script>
 // ── "Modo simples" — fonte maior e mais contraste, opcional, salvo no
