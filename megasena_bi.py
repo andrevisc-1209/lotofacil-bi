@@ -1163,6 +1163,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div id="supabase-status" style="display:none;"></div>
 </header>
 
+<section id="ultimo-resultado-destaque" aria-label="Último resultado" style="margin:18px 24px 22px;padding:20px 22px;border:1px solid var(--border);border-radius:16px;background:linear-gradient(135deg,var(--bg2),var(--bg3));">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+    <div><div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;">Resultado mais recente</div><h2 id="ultimo-resultado-titulo" style="font-size:20px;margin:4px 0 0;">Carregando resultado...</h2></div>
+    <span id="ultimo-resultado-data" style="font-size:13px;color:var(--muted);"></span>
+  </div>
+  <div id="ultimo-resultado-rodadas" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;"></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;">
+    <span id="ultimo-resultado-resumo" style="font-size:12px;color:var(--muted);">Resultado carregado a partir dos dados do dashboard</span>
+    <button type="button" class="btn-secondary" onclick="document.getElementById('page-tab-historico')?.click()">Ver histórico completo →</button>
+  </div>
+</section>
+
 <div class="period-selector-wrap">
   <div class="period-card">
     <div class="period-card-header">
@@ -1584,6 +1596,54 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 }
 
 const DATA = {data_json};
+
+// ── Destaque do resultado mais recente ──────────────────────────────────────
+(function renderUltimoResultado() {
+  const alvo = document.getElementById('ultimo-resultado-rodadas');
+  if (!alvo) return;
+  const sorteios = DATA.sorteios_raw || [];
+  const metadados = DATA.sorteios_meta || [];
+  const registros = sorteios.map((numeros, i) => ({ numeros, meta: metadados[i] || {} }))
+    .filter(x => Array.isArray(x.numeros) && x.numeros.length)
+    .sort((a, b) => ((a.meta.concurso || 0) - (b.meta.concurso || 0)) || ((a.meta.rodada || 0) - (b.meta.rodada || 0)));
+  if (!registros.length) {
+    document.getElementById('ultimo-resultado-titulo').textContent = 'Resultado indisponível';
+    alvo.innerHTML = '<p style="color:var(--muted);font-size:13px;">Não há dezenas disponíveis nos dados carregados.</p>';
+    return;
+  }
+  const ultimo = registros[registros.length - 1];
+  const concurso = ultimo.meta.concurso || DATA.meta?.concurso_fim || '—';
+  const data = ultimo.meta.data || DATA.meta?.fim || '';
+  const titulo = document.getElementById('ultimo-resultado-titulo');
+  const dataEl = document.getElementById('ultimo-resultado-data');
+  const resumo = document.getElementById('ultimo-resultado-resumo');
+  const modalidade = 'Lotofácil';
+  titulo.textContent = 'Concurso ' + concurso;
+  dataEl.textContent = data ? 'Data: ' + data : '';
+  resumo.textContent = '15 dezenas sorteadas';
+  const rodadas = 'lotofacil_bi.py' === 'duplasena_bi.py'
+    ? registros.filter(x => x.meta.concurso === ultimo.meta.concurso)
+    : [ultimo];
+  alvo.innerHTML = '';
+  rodadas.forEach((registro, indice) => {
+    const rodada = registro.meta.rodada;
+    const painel = document.createElement('div');
+    painel.style.cssText = 'padding:14px;border:1px solid var(--border);border-radius:12px;background:rgba(0,0,0,.12);';
+    const rotulo = document.createElement('div');
+    rotulo.textContent = rodada ? 'Rodada ' + rodada : 'Dezenas sorteadas';
+    rotulo.style.cssText = 'font-size:12px;color:var(--muted);font-weight:700;margin-bottom:10px;';
+    const bolas = document.createElement('div');
+    bolas.style.cssText = 'display:flex;flex-wrap:wrap;gap:7px;';
+    registro.numeros.forEach(numero => {
+      const bola = document.createElement('span');
+      bola.textContent = String(numero).padStart(2, '0');
+      bola.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;font-size:13px;font-variant-numeric:tabular-nums;box-shadow:0 2px 8px rgba(0,0,0,.18);';
+      bolas.appendChild(bola);
+    });
+    painel.append(rotulo, bolas);
+    alvo.appendChild(painel);
+  });
+})();
 
 const C = (id) => document.getElementById(id).getContext('2d');
 const chartDefaults = {
