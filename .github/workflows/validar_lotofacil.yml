@@ -29,6 +29,8 @@ jobs:
           python-version: '3.11'
       - name: Validar sintaxe
         run: python -m py_compile lotofacil_bi.py lotofacil_db.py
+      - name: Testar índices e estrutura dos períodos
+        run: python -m unittest discover -s tests -p 'test_lotofacil_periodos.py' -v
       - name: Gerar dashboard com dados reais
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
