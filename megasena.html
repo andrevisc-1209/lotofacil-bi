@@ -584,6 +584,20 @@
     }
   }
 
+  /* Corrige o contêiner da grade: a coluna do grid também precisa ser limitada */
+  @media (min-width: 1025px) {
+    .grid:has(> .numgrid-card) {
+      grid-template-columns: minmax(0, 760px) !important;
+      justify-content: center;
+    }
+    .grid > .numgrid-card {
+      width: 100%;
+      max-width: 760px;
+      min-width: 0;
+      justify-self: center;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -978,7 +992,7 @@
 </div>
 </div><!-- /page-simulador -->
 
-<footer>Dados: API oficial Caixa Econômica Federal • Gerado em 01/12/2026 01:09</footer>
+<footer>Dados: API oficial Caixa Econômica Federal • Gerado em 01/12/2026 01:15</footer>
 
 <script>
 // ── "Modo simples" — fonte maior e mais contraste, opcional, salvo no
