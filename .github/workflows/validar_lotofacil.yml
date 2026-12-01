@@ -7,6 +7,7 @@ on:
     paths:
       - 'lotofacil_bi.py'
       - 'lotofacil_db.py'
+      - 'tests/**'
       - '.github/workflows/validar_lotofacil.yml'
   pull_request:
     paths:
