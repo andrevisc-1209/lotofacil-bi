@@ -1204,11 +1204,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 </div>
 
-<div class="page-tabs">
-  <button class="page-tab page-tab-destaque active" id="page-tab-simulador">🎯 Simulador de Jogo</button>
-  <button class="page-tab" id="page-tab-geral">Visão Geral</button>
-  <button class="page-tab" id="page-tab-blocos">Blocos</button>
-  <button class="page-tab" id="page-tab-historico">Histórico</button>
+<div class="page-tabs" role="tablist" aria-label="Navegação do dashboard">
+  <button class="page-tab page-tab-destaque active" id="page-tab-simulador" role="tab" aria-selected="true" aria-controls="page-simulador" tabindex="0">🎯 Simulador</button>
+  <button class="page-tab" id="page-tab-geral" role="tab" aria-selected="false" aria-controls="page-geral" tabindex="-1">Análises</button>
+  <button class="page-tab" id="page-tab-blocos" role="tab" aria-selected="false" aria-controls="page-blocos" tabindex="-1">Blocos</button>
+  <button class="page-tab" id="page-tab-historico" role="tab" aria-selected="false" aria-controls="page-historico" tabindex="-1">Histórico</button>
 </div>
 
 <div id="page-geral" class="page-content" style="display:none;">
@@ -3529,14 +3529,27 @@ function megaRenderAnalise(numeros, bundle, el) {
     { tab: 'page-tab-blocos', pagina: 'page-blocos' },
     { tab: 'page-tab-historico', pagina: 'page-historico' },
   ];
-  paginas.forEach(({ tab, pagina }) => {
-    document.getElementById(tab).addEventListener('click', () => {
+  paginas.forEach(({ tab, pagina }, indice) => {
+    const botao = document.getElementById(tab);
+    botao.addEventListener('click', () => {
       paginas.forEach(({ tab: t2, pagina: p2 }) => {
         const ativa = t2 === tab;
-        document.getElementById(t2).classList.toggle('active', ativa);
+        const elTab = document.getElementById(t2);
+        elTab.classList.toggle('active', ativa);
+        elTab.setAttribute('aria-selected', String(ativa));
+        elTab.tabIndex = ativa ? 0 : -1;
         document.getElementById(p2).style.display = ativa ? '' : 'none';
       });
       if (tab === 'page-tab-historico') inicializarHistorico();
+    });
+    botao.addEventListener('keydown', (evento) => {
+      if (evento.key !== 'ArrowRight' && evento.key !== 'ArrowLeft') return;
+      evento.preventDefault();
+      const direcao = evento.key === 'ArrowRight' ? 1 : -1;
+      const proximo = (indice + direcao + paginas.length) % paginas.length;
+      const proximoBotao = document.getElementById(paginas[proximo].tab);
+      proximoBotao.focus();
+      proximoBotao.click();
     });
   });
 }
