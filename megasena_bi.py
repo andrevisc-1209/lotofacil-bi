@@ -1171,6 +1171,20 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
   }
 
+  /* Corrige o contêiner da grade: a coluna do grid também precisa ser limitada */
+  @media (min-width: 1025px) {
+    .grid:has(> .numgrid-card) {
+      grid-template-columns: minmax(0, 760px) !important;
+      justify-content: center;
+    }
+    .grid > .numgrid-card {
+      width: 100%;
+      max-width: 760px;
+      min-width: 0;
+      justify-self: center;
+    }
+  }
+
 </style>
 </head>
 <body>
