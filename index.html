@@ -38,9 +38,9 @@ footer{margin-top:28px;text-align:center;color:#676e83;font-size:11px;line-heigh
 <nav><a href="#inicio">Início</a><a href="#simulador">Simulador</a><a href="#modalidades">Modalidades</a><a href="#analises">Análises</a></nav></header>
 <section class="hero" id="inicio"><div class="eyebrow">Inteligência estatística</div><h1>Seus números. Seus dados. <span style="color:#a99cff">Uma visão completa.</span></h1><p>Explore resultados, padrões históricos e simulações das quatro modalidades em um só lugar.</p></section>
 <section class="simulator" id="simulador">
- <div class="sim-head"><div><div class="eyebrow">Ferramenta em destaque</div><h2>🎯 Simulador de Apostas</h2><p>Escolha entre as modalidades com simulador disponível. O painel será aberto diretamente na aba Simulador.</p></div></div>
- <div class="sim-controls"><select id="modalidadeSim" aria-label="Escolha a modalidade"><option value="lotofacil.html">Lotofácil</option><option value="lotomania.html">Lotomania</option></select><button class="primary" onclick="abrirSimulador()">Abrir simulador →</button></div>
- <div class="sim-note">Lotofácil e Lotomania têm simuladores próprios. Mega-Sena e Dupla Sena continuam disponíveis para consulta e análise nos cartões abaixo. O painel é carregado sob demanda para manter a página inicial leve.</div>
+ <div class="sim-head"><div><div class="eyebrow">Ferramenta em destaque</div><h2>🎯 Simulador de Apostas</h2><p>Escolha uma das quatro modalidades. O painel será aberto diretamente na aba Simulador.</p></div></div>
+ <div class="sim-controls"><select id="modalidadeSim" aria-label="Escolha a modalidade"><option value="lotofacil.html">Lotofácil</option><option value="megasena.html">Mega-Sena</option><option value="lotomania.html">Lotomania</option><option value="duplasena.html">Dupla Sena</option></select><button class="primary" onclick="abrirSimulador()">Abrir simulador →</button></div>
+ <div class="sim-note">As quatro modalidades têm simuladores próprios. O painel é carregado sob demanda para manter a página inicial leve.</div>
  <div class="frame-wrap" id="frameWrap"><div class="frame-top"><span id="frameTitle">Simulador</span><button onclick="fecharSimulador()">Fechar simulador ×</button></div><iframe class="sim-frame" id="simFrame" title="Simulador de apostas" loading="lazy"></iframe></div>
 </section>
 <section id="modalidades"><div class="section-head"><h2>Explore as modalidades</h2><p>Dados consultados diretamente no Supabase</p></div>
