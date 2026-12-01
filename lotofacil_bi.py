@@ -1304,6 +1304,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
   }
 
+  /* Distribuição dos gráficos: evita três colunas apertadas em desktops médios */
+  @media (min-width: 1025px) and (max-width: 1439px) {
+    .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1440px) {
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .grid > .card,
+  .grid > div { min-width: 0; }
+  .card canvas { max-width: 100%; }
+
 </style>
 </head>
 <body>
