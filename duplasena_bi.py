@@ -1252,10 +1252,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <span style="font-size:12px;color:var(--muted);">Comece pelos indicadores principais ou abra as investigações e ferramentas.</span>
   </div>
   <div style="display:flex;flex-wrap:wrap;gap:6px;" role="group" aria-label="Filtrar análises">
-    <button type="button" class="analise-filtro-btn active" data-analise-filtro="essenciais" aria-pressed="true">Essenciais</button>
-    <button type="button" class="analise-filtro-btn" data-analise-filtro="avancadas" aria-pressed="false">Investigações</button>
-    <button type="button" class="analise-filtro-btn" data-analise-filtro="ferramentas" aria-pressed="false">Ferramentas</button>
-    <button type="button" class="analise-filtro-btn" data-analise-filtro="todas" aria-pressed="false">Ver tudo</button>
+    <button type="button" class="analise-filtro-btn active" style="border:1px solid var(--border);border-radius:999px;padding:8px 12px;background:transparent;color:var(--text);cursor:pointer;font-size:12px;" data-analise-filtro="essenciais" aria-pressed="true">Essenciais</button>
+    <button type="button" class="analise-filtro-btn" style="border:1px solid var(--border);border-radius:999px;padding:8px 12px;background:transparent;color:var(--text);cursor:pointer;font-size:12px;" data-analise-filtro="avancadas" aria-pressed="false">Investigações</button>
+    <button type="button" class="analise-filtro-btn" style="border:1px solid var(--border);border-radius:999px;padding:8px 12px;background:transparent;color:var(--text);cursor:pointer;font-size:12px;" data-analise-filtro="ferramentas" aria-pressed="false">Ferramentas</button>
+    <button type="button" class="analise-filtro-btn" style="border:1px solid var(--border);border-radius:999px;padding:8px 12px;background:transparent;color:var(--text);cursor:pointer;font-size:12px;" data-analise-filtro="todas" aria-pressed="false">Ver tudo</button>
   </div>
 </div>
 <!-- Grade interativa 5×10 (50 números) — clique filtra os gráficos abaixo -->
@@ -2862,6 +2862,9 @@ renderSeletorCascata();
           const ativo = outro === botao;
           outro.classList.toggle('active', ativo);
           outro.setAttribute('aria-pressed', String(ativo));
+          outro.style.background = ativo ? 'var(--accent)' : 'transparent';
+          outro.style.color = ativo ? '#fff' : 'var(--text)';
+          outro.style.borderColor = ativo ? 'var(--accent)' : 'var(--border)';
         });
         blocos.forEach(el => {
           el.style.display = filtro === 'todas' || el.dataset.analiseGrupo === filtro ? '' : 'none';
