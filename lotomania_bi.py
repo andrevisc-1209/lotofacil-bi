@@ -1251,6 +1251,25 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .hist-badge { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--bg3); border: 1px solid var(--border-2); font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--text); margin: 2px; }
   .hist-detail-meta { display: flex; gap: 20px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 6px; }
   .hist-detail-meta b { color: var(--text); }
+  /* UX: densidade e distribuição consistentes em monitores desktop */
+  @media (min-width: 1025px) {
+    #ultimo-resultado-destaque,
+    .period-selector-wrap,
+    .grid,
+    .kpis {
+      max-width: 1680px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .grid { gap: 18px; padding-top: 20px; padding-bottom: 20px; }
+    .kpis { gap: 12px; padding-top: 20px; }
+    .numgrid-card {
+      width: min(100%, 760px);
+      margin-left: auto;
+      margin-right: auto;
+    }
+  }
+
 </style>
 </head>
 <body>
