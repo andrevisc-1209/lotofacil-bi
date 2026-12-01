@@ -507,8 +507,6 @@ def calcular_bundle_periodo(rows_p, sorteios_p):
         "anticorrelacao": [[[a, b], c] for (a, b), c in anticorrelacao],
         "meus_jogos": meus_jogos_p,
         "jogos_sugeridos": jogos_sugeridos_p,
-        "sorteios_raw": sorteios_p,
-        "sorteios_meta": [_meta_sorteio(r) for r in rows_p],
     }
 
 def gerar_periodos(rows, sorteios):
@@ -556,6 +554,9 @@ def gerar_periodos(rows, sorteios):
         rows_p = [rows[i] for i in indices]
         sorteios_p = [sorteios[i] for i in indices]
         periodos[pid] = calcular_bundle_periodo(rows_p, sorteios_p)
+        # Os sorteios completos ficam apenas no DATA raiz. Cada período guarda
+        # índices para reconstruir seus recortes sob demanda no navegador.
+        periodos[pid]["sorteios_indices"] = indices
         disponiveis.append({"id": pid, "label": labels[pid], "tipo": tipos[pid], "total": len(indices)})
 
     disponiveis.sort(key=lambda d: d["id"])
@@ -2818,7 +2819,14 @@ let modoMultiAno = false;
 let bundleAtualMerged = null;
 
 function resolverBundlePeriodo(periodoId) {
-  return periodoId === '__todos__' ? DATA : DATA.periodos[periodoId];
+  if (periodoId === '__todos__') return DATA;
+  const bundle = DATA.periodos[periodoId];
+  if (bundle && !bundle.sorteios_raw) {
+    const indices = bundle.sorteios_indices || [];
+    bundle.sorteios_raw = indices.map(i => DATA.sorteios_raw[i]);
+    bundle.sorteios_meta = indices.map(i => DATA.sorteios_meta[i]);
+  }
+  return bundle;
 }
 
 function bundleAtivo() {
@@ -2914,7 +2922,7 @@ function aplicarPeriodoMultiAno(anos) {
   // cliente com as mesmas funções calc*JS já usadas pela grade interativa.
   const pares = [];
   anos.forEach(ano => {
-    const p = DATA.periodos[ano];
+    const p = resolverBundlePeriodo(ano);
     if (!p) return;
     p.sorteios_raw.forEach((s, i) => pares.push([s, p.sorteios_meta[i]]));
   });
