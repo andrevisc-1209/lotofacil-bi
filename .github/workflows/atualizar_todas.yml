@@ -8,6 +8,10 @@ on:
       - '*_atualizar.py'
       - 'lotofacil_coletar.py'
       - 'auditar_supabase.py'
+      - 'lotofacil_bi.py'
+      - 'megasena_bi.py'
+      - 'lotomania_bi.py'
+      - 'duplasena_bi.py'
       - '.github/workflows/atualizar_todas.yml'
   schedule:
     - cron: '15 3 * * *' # Todos os dias às 00h15 no horário de Brasília
