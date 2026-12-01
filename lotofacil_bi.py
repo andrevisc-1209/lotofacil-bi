@@ -1272,35 +1272,24 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .hist-detail-meta { display: flex; gap: 20px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
   .hist-detail-meta b { color: var(--text); }
 
-  /* refinamento de densidade visual: evita esticar os módulos em monitores largos */
-  @media (min-width: 1440px) {
+  /* UX: densidade e distribuição consistentes em monitores desktop */
+  @media (min-width: 1025px) {
     #ultimo-resultado-destaque,
     .period-selector-wrap,
-    .periodo-banner,
-    .page-content > .grid,
-    .page-content > .kpis {
+    .grid,
+    .kpis {
       max-width: 1680px;
       margin-left: auto;
       margin-right: auto;
     }
-    .page-content > .grid { padding-top: 18px; padding-bottom: 18px; }
-    .page-content > .kpis { padding-top: 18px; }
+    .grid { gap: 18px; padding-top: 20px; padding-bottom: 20px; }
+    .kpis { gap: 12px; padding-top: 20px; }
     .numgrid-card {
       width: min(100%, 760px);
       margin-left: auto;
       margin-right: auto;
     }
-    .numgrid-card .numgrid { margin-left: 0; margin-right: 0; }
   }
-  @media (min-width: 1025px) and (max-width: 1439px) {
-    .numgrid-card {
-      width: min(100%, 760px);
-      margin-left: auto;
-      margin-right: auto;
-    }
-    .numgrid-card .numgrid { margin-left: 0; margin-right: 0; }
-  }
-
 </style>
 </head>
 <body>
