@@ -1617,11 +1617,11 @@ const DATA = {data_json};
   const titulo = document.getElementById('ultimo-resultado-titulo');
   const dataEl = document.getElementById('ultimo-resultado-data');
   const resumo = document.getElementById('ultimo-resultado-resumo');
-  const modalidade = 'Lotofácil';
+  const modalidade = 'Mega-Sena';
   titulo.textContent = 'Concurso ' + concurso;
   dataEl.textContent = data ? 'Data: ' + data : '';
-  resumo.textContent = '15 dezenas sorteadas';
-  const rodadas = 'lotofacil_bi.py' === 'duplasena_bi.py'
+  resumo.textContent = '6 dezenas sorteadas';
+  const rodadas = 'megasena_bi.py' === 'duplasena_bi.py'
     ? registros.filter(x => x.meta.concurso === ultimo.meta.concurso)
     : [ultimo];
   alvo.innerHTML = '';
