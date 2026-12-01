@@ -1212,6 +1212,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 </div>
 
 <div id="page-geral" class="page-content" style="display:none;">
+<div class="analise-filtros" id="analise-filtros" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 18px;padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:var(--bg2);">
+  <div style="flex:1 1 220px;min-width:180px;">
+    <strong style="display:block;font-size:14px;">Explore as análises por objetivo</strong>
+    <span style="font-size:12px;color:var(--muted);">Comece pelos indicadores principais ou abra as investigações e ferramentas.</span>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;" role="group" aria-label="Filtrar análises">
+    <button type="button" class="analise-filtro-btn active" style="border:1px solid var(--border);border-radius:999px;padding:8px 12px;background:transparent;color:var(--text);cursor:pointer;font-size:12px;" data-analise-filtro="essenciais" aria-pressed="true">Essenciais</button>
+    <button type="button" class="analise-filtro-btn" style="border:1px solid var(--border);border-radius:999px;padding:8px 12px;background:transparent;color:var(--text);cursor:pointer;font-size:12px;" data-analise-filtro="avancadas" aria-pressed="false">Investigações</button>
+    <button type="button" class="analise-filtro-btn" style="border:1px solid var(--border);border-radius:999px;padding:8px 12px;background:transparent;color:var(--text);cursor:pointer;font-size:12px;" data-analise-filtro="ferramentas" aria-pressed="false">Ferramentas</button>
+    <button type="button" class="analise-filtro-btn" style="border:1px solid var(--border);border-radius:999px;padding:8px 12px;background:transparent;color:var(--text);cursor:pointer;font-size:12px;" data-analise-filtro="todas" aria-pressed="false">Ver tudo</button>
+  </div>
+</div>
 <!-- Grade interativa 6×10 — substitui o mapa de calor estático; clique filtra os gráficos abaixo -->
 <div class="grid" style="grid-template-columns: 1fr;">
   <div class="card numgrid-card">
@@ -3519,6 +3531,44 @@ function megaRenderAnalise(numeros, bundle, el) {
     megaRenderAnalise(numeros, bundle, document.getElementById('simball-analise'));
     irParaPasso2();
   });
+}
+
+
+// ── organização das análises: essenciais, investigações e ferramentas ────────
+{
+  const raiz = document.getElementById('page-geral');
+  const barra = document.getElementById('analise-filtros');
+  if (raiz && barra) {
+    const blocos = [...raiz.children].filter(el =>
+      el !== barra && (el.classList.contains('grid') || el.classList.contains('kpis') || el.tagName === 'SECTION')
+    );
+    const essenciais = /frequência|atraso atual|pares vs|distribuição por faixa|distribuição por bloco|distribuição da soma|resumo financeiro|faixa surpresa|grade interativa/i;
+    const ferramentas = /simulador de aposta|meus jogos|jogos sugeridos/i;
+    blocos.forEach(el => {
+      const conteudo = (el.innerText || el.textContent || '').toLowerCase();
+      el.dataset.analiseGrupo = ferramentas.test(conteudo)
+        ? 'ferramentas'
+        : essenciais.test(conteudo) || el.classList.contains('kpis')
+          ? 'essenciais'
+          : 'avancadas';
+    });
+    barra.querySelectorAll('[data-analise-filtro]').forEach(botao => {
+      botao.addEventListener('click', () => {
+        const filtro = botao.dataset.analiseFiltro;
+        barra.querySelectorAll('[data-analise-filtro]').forEach(outro => {
+          const ativo = outro === botao;
+          outro.classList.toggle('active', ativo);
+          outro.setAttribute('aria-pressed', String(ativo));
+          outro.style.background = ativo ? 'var(--accent)' : 'transparent';
+          outro.style.color = ativo ? '#fff' : 'var(--text)';
+          outro.style.borderColor = ativo ? 'var(--accent)' : 'var(--border)';
+        });
+        blocos.forEach(el => {
+          el.style.display = filtro === 'todas' || el.dataset.analiseGrupo === filtro ? '' : 'none';
+        });
+      });
+    });
+  }
 }
 
 // ── abas de página: Visão Geral / Blocos / Histórico ─────────────────────────
