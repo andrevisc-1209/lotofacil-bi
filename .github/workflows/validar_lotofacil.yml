@@ -1,6 +1,13 @@
 name: Validar otimização da Lotofácil
 
 on:
+  push:
+    branches:
+      - 'perf/compartilhar-historico-lotofacil'
+    paths:
+      - 'lotofacil_bi.py'
+      - 'lotofacil_db.py'
+      - '.github/workflows/validar_lotofacil.yml'
   pull_request:
     paths:
       - 'lotofacil_bi.py'
