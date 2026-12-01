@@ -1,17 +1,15 @@
 name: Atualizar Mega-Sena
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "megasena_bi.py"
-      - "megasena_db.py"
-      - "megasena_atualizar.py"
-      - ".github/workflows/megasena_atualizar.yml"
   workflow_dispatch:
 
 permissions:
   contents: write
+
+# Serializa a publicação com o workflow geral para evitar git push concorrente.
+concurrency:
+  group: atualizar-loterias
+  cancel-in-progress: false
 
 jobs:
   atualizar:
