@@ -14,7 +14,8 @@ on:
       - 'duplasena_bi.py'
       - '.github/workflows/atualizar_todas.yml'
   schedule:
-    - cron: '15 3 * * *' # Todos os dias às 00h15 no horário de Brasília
+    - cron: '30 1 * * *' # Todos os dias às 22h30 no horário de Brasília (logo após os sorteios)
+    - cron: '15 3 * * *' # Todos os dias às 00h15 no horário de Brasília (rede de segurança)
   workflow_dispatch:
     inputs:
       modalidade:
