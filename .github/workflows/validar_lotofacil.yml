@@ -1,0 +1,43 @@
+name: Validar otimização da Lotofácil
+
+on:
+  push:
+    branches:
+      - 'perf/compartilhar-historico-lotofacil'
+    paths:
+      - 'lotofacil_bi.py'
+      - 'lotofacil_db.py'
+      - 'tests/**'
+      - '.github/workflows/validar_lotofacil.yml'
+  pull_request:
+    paths:
+      - 'lotofacil_bi.py'
+      - 'lotofacil_db.py'
+      - '.github/workflows/validar_lotofacil.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validar-lotofacil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validar sintaxe
+        run: python -m py_compile lotofacil_bi.py lotofacil_db.py
+      - name: Testar índices e estrutura dos períodos
+        run: python -m unittest discover -s tests -p 'test_lotofacil_periodos.py' -v
+      - name: Gerar dashboard com dados reais
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          python lotofacil_bi.py --source supabase --output /tmp/lotofacil-validacao.html
+          test -s /tmp/lotofacil-validacao.html
+          grep -q 'sorteios_indices' /tmp/lotofacil-validacao.html
+          wc -c /tmp/lotofacil-validacao.html
