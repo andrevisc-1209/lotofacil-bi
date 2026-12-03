@@ -82,30 +82,53 @@ def normalizar_lotoquant(payload, jogo):
   "listaDezenas":valores(d1),"dezenasSorteadasOrdemSorteio":valores(d1),
   "listaDezenasSegundoSorteio":valores(d2),"listaRateioPremio":rateios}
 
-def fetch_concurso(jogo, numero=None):
- if jogo not in CFG: raise ValueError("Modalidade desconhecida: "+jogo)
- slug,guidi,_,_,_=CFG[jogo]
+def _fetch_lotogestao(jogo, numero):
+ slug=CFG[jogo][0]
  endpoint="/ultimo" if numero is None else "/concurso/"+str(int(numero))
- erros=[]
  for tentativa in range(3):
   try: return validar(normalizar(get_json("https://lotogestao.com.br/v1/"+slug+endpoint),jogo),jogo,numero)
   except Exception as e:
-   erros.append("LotoGestão: "+str(e))
+   ultimo_erro=e
    if tentativa<2: time.sleep(tentativa+1)
- # Segunda fonte pública, sem chave, para evitar depender de uma única API.
+ raise ultimo_erro
+
+def _fetch_lotoquant(jogo, numero):
  slug_lotoquant={"lotofacil":"lotofacil","megasena":"megasena","lotomania":"lotomania","duplasena":"duplasena"}[jogo]
  url="https://lotoquant.com.br/v1/resultados/"+slug_lotoquant
  if numero is not None: url+="/"+str(int(numero))
- try:
-  return validar(normalizar_lotoquant(get_json(url),jogo),jogo,numero)
- except Exception as e:
-  erros.append("LOTOQUANT: "+str(e))
- # Guidi é a terceira opção; pode aplicar restrição geográfica e rate limit.
+ return validar(normalizar_lotoquant(get_json(url),jogo),jogo,numero)
+
+def _fetch_guidi(jogo, numero):
+ guidi=CFG[jogo][1]
  endpoint="/"+guidi+"/ultimo" if numero is None else "/"+guidi+"/"+str(int(numero))
  for tentativa in range(3):
   try: return validar(get_json("https://api.guidi.dev.br/loteria"+endpoint),jogo,numero)
   except Exception as e:
-   erros.append("Guidi: "+str(e))
+   ultimo_erro=e
    if tentativa<2: time.sleep(tentativa+1)
- print("[ERRO] "+jogo+" "+str(numero or "último")+": "+" | ".join(erros),file=sys.stderr)
+ raise ultimo_erro
+
+def fetch_concurso(jogo, numero=None):
+ if jogo not in CFG: raise ValueError("Modalidade desconhecida: "+jogo)
+ fontes=(("LotoGestão",_fetch_lotogestao),("LOTOQUANT",_fetch_lotoquant),("Guidi",_fetch_guidi))
+ erros=[]
+ # Para "último" consultamos todas as fontes e devolvemos a que tiver o maior
+ # número — evita que uma API primária defasada faça o atualizador achar que
+ # está tudo em dia e nunca tente os concursos mais novos nas fontes secundárias.
+ if numero is None:
+  melhor=None
+  for nome,fonte in fontes:
+   try:
+    obj=fonte(jogo,None)
+    if melhor is None or int(obj["numero"])>int(melhor["numero"]): melhor=obj
+   except Exception as e:
+    erros.append(nome+": "+str(e))
+  if melhor is not None: return melhor
+  print("[ERRO] "+jogo+" último: "+" | ".join(erros),file=sys.stderr)
+  return None
+ # Para um concurso específico, mantém o fallback sequencial.
+ for nome,fonte in fontes:
+  try: return fonte(jogo,numero)
+  except Exception as e: erros.append(nome+": "+str(e))
+ print("[ERRO] "+jogo+" "+str(numero)+": "+" | ".join(erros),file=sys.stderr)
  return None
