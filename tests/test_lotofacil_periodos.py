@@ -26,9 +26,9 @@ class GerarPeriodosIndicesTest(unittest.TestCase):
 
         self.assertEqual(periodos["2025"]["sorteios_indices"], [0, 1, 2])
         self.assertEqual(periodos["2025"]["concursos"], [1, 2, 3])
-        self.assertEqual(periodos["2025-01"]["sorteios_indices"], [0])
-        self.assertEqual(periodos["2025-02"]["sorteios_indices"], [1])
-        self.assertEqual(periodos["2025-07"]["sorteios_indices"], [2])
+        self.assertEqual(periodos["2025-M01"]["sorteios_indices"], [0])
+        self.assertEqual(periodos["2025-M02"]["sorteios_indices"], [1])
+        self.assertEqual(periodos["2025-M07"]["sorteios_indices"], [2])
         self.assertEqual(periodos["2026"]["sorteios_indices"], [3])
         self.assertEqual(len(disponiveis), len(periodos))
 
