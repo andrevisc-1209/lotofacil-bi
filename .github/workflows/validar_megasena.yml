@@ -8,7 +8,8 @@ on:
       - "megasena_db.py"
       - "megasena_atualizar.py"
       - "megasena_backtest.py"
-      - "tests/test_megasena_backtest.py"
+      - "lotogestao_coletor.py"
+      - "tests/**"
       - ".github/workflows/validar_megasena.yml"
   pull_request:
     branches: [main]
@@ -17,8 +18,10 @@ on:
       - "megasena_db.py"
       - "megasena_atualizar.py"
       - "megasena_backtest.py"
-      - "tests/test_megasena_backtest.py"
+      - "lotogestao_coletor.py"
+      - "tests/**"
       - ".github/workflows/validar_megasena.yml"
+  workflow_dispatch:
 
 jobs:
   validar:
