@@ -41,28 +41,28 @@ class FetchUltimoConsultaTodasFontesTest(unittest.TestCase):
              patch.object(lotogestao_coletor, "_fetch_guidi", side_effect=RuntimeError("c")):
             self.assertIsNone(lotogestao_coletor.fetch_concurso("megasena", None))
 
-    def test_concurso_especifico_mantem_fallback_sequencial(self):
-        # Se a primária falha, cai pra secundária; não consulta todas em paralelo.
-        chamadas = []
-
-        def primaria(jogo, numero):
-            chamadas.append("primaria")
-            raise RuntimeError("404")
-
-        def secundaria(jogo, numero):
-            chamadas.append("secundaria")
-            return _resp(numero)
-
-        def terciaria(jogo, numero):
-            chamadas.append("terciaria")
-            return _resp(numero)
-
-        with patch.object(lotogestao_coletor, "_fetch_lotogestao", side_effect=primaria), \
-             patch.object(lotogestao_coletor, "_fetch_lotoquant", side_effect=secundaria), \
-             patch.object(lotogestao_coletor, "_fetch_guidi", side_effect=terciaria):
+    def test_concurso_especifico_prefere_fonte_com_rateio(self):
+        # LotoQuant devolve o resultado mas sem rateio; Guidi tem. Deve usar Guidi.
+        resposta_sem_rateio = {**_resp(3093), "listaRateioPremio": []}
+        resposta_com_rateio = {**_resp(3093), "listaRateioPremio": [
+            {"faixa": 1, "numeroDeGanhadores": 1, "valorPremio": 15317036.35},
+        ]}
+        with patch.object(lotogestao_coletor, "_fetch_lotogestao", side_effect=RuntimeError("404")), \
+             patch.object(lotogestao_coletor, "_fetch_lotoquant", return_value=resposta_sem_rateio), \
+             patch.object(lotogestao_coletor, "_fetch_guidi", return_value=resposta_com_rateio):
             obj = lotogestao_coletor.fetch_concurso("megasena", 3093)
-        self.assertEqual(obj["numero"], 3093)
-        self.assertEqual(chamadas, ["primaria", "secundaria"])
+        self.assertEqual(obj["listaRateioPremio"][0]["valorPremio"], 15317036.35)
+
+    def test_concurso_especifico_aceita_sem_rateio_se_nenhum_tem(self):
+        # Todos respondem sem rateio: aceita a primeira que vier, pra não travar
+        # concursos antigos que não têm detalhamento de prêmio em nenhuma fonte.
+        resp = {**_resp(1234), "listaRateioPremio": []}
+        with patch.object(lotogestao_coletor, "_fetch_lotogestao", return_value=resp), \
+             patch.object(lotogestao_coletor, "_fetch_lotoquant", return_value=resp), \
+             patch.object(lotogestao_coletor, "_fetch_guidi", return_value=resp):
+            obj = lotogestao_coletor.fetch_concurso("megasena", 1234)
+        self.assertEqual(obj["numero"], 1234)
+        self.assertEqual(obj["listaRateioPremio"], [])
 
 
 if __name__ == "__main__":

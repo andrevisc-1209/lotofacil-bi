@@ -126,9 +126,16 @@ def fetch_concurso(jogo, numero=None):
   if melhor is not None: return melhor
   print("[ERRO] "+jogo+" último: "+" | ".join(erros),file=sys.stderr)
   return None
- # Para um concurso específico, mantém o fallback sequencial.
+ # Para um concurso específico, tenta todas as fontes e prefere a que trouxer
+ # rateio de prêmio (algumas fontes devolvem o resultado sem o rateio pra
+ # concursos recentes, o que zerava valor_premio/ganhadores no banco).
+ primeiro_sucesso=None
  for nome,fonte in fontes:
-  try: return fonte(jogo,numero)
+  try:
+   obj=fonte(jogo,numero)
+   if obj.get("listaRateioPremio"): return obj
+   if primeiro_sucesso is None: primeiro_sucesso=obj
   except Exception as e: erros.append(nome+": "+str(e))
+ if primeiro_sucesso is not None: return primeiro_sucesso
  print("[ERRO] "+jogo+" "+str(numero)+": "+" | ".join(erros),file=sys.stderr)
  return None
