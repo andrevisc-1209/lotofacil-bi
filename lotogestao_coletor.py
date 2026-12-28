@@ -82,6 +82,25 @@ def normalizar_lotoquant(payload, jogo):
   "listaDezenas":valores(d1),"dezenasSorteadasOrdemSorteio":valores(d1),
   "listaDezenasSegundoSorteio":valores(d2),"listaRateioPremio":rateios}
 
+CAIXA_SLUG={"lotofacil":"lotofacil","megasena":"megasena","lotomania":"lotomania","duplasena":"duplasena"}
+
+def _fetch_caixa(jogo, numero):
+ # API oficial da Caixa — resposta já no formato que montar_linha espera
+ # (listaRateioPremio completo). Às vezes falha ou fica lenta, por isso as
+ # outras fontes continuam como fallback.
+ slug=CAIXA_SLUG[jogo]
+ url="https://servicebus2.caixa.gov.br/portaldeloterias/api/"+slug
+ if numero is not None: url+="/"+str(int(numero))
+ req=Request(url, headers={"User-Agent":"Mozilla/5.0","Accept":"application/json"})
+ for tentativa in range(3):
+  try:
+   with urlopen(req, timeout=20) as r: obj=json.loads(r.read().decode("utf-8"))
+   return validar(obj,jogo,numero)
+  except Exception as e:
+   ultimo_erro=e
+   if tentativa<2: time.sleep(tentativa+1)
+ raise ultimo_erro
+
 def _fetch_lotogestao(jogo, numero):
  slug=CFG[jogo][0]
  endpoint="/ultimo" if numero is None else "/concurso/"+str(int(numero))
@@ -110,7 +129,7 @@ def _fetch_guidi(jogo, numero):
 
 def fetch_concurso(jogo, numero=None):
  if jogo not in CFG: raise ValueError("Modalidade desconhecida: "+jogo)
- fontes=(("LotoGestão",_fetch_lotogestao),("LOTOQUANT",_fetch_lotoquant),("Guidi",_fetch_guidi))
+ fontes=(("Caixa",_fetch_caixa),("LotoGestão",_fetch_lotogestao),("LOTOQUANT",_fetch_lotoquant),("Guidi",_fetch_guidi))
  erros=[]
  # Para "último" consultamos todas as fontes e devolvemos a que tiver o maior
  # número — evita que uma API primária defasada faça o atualizador achar que

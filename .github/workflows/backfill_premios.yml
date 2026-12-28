@@ -36,7 +36,11 @@ jobs:
           if ! git diff --quiet lotofacil.html megasena.html lotomania.html duplasena.html; then
             git add lotofacil.html megasena.html lotomania.html duplasena.html
             git commit -m "chore: backfill de prêmios nos dashboards"
-            git push
+            for i in 1 2 3; do
+              git pull --rebase origin main && git push origin main && break
+              echo "Push falhou, tentativa $i — repetindo..."
+              sleep $((i * 5))
+            done
           else
             echo "Nenhuma mudança nos HTML."
           fi
